@@ -15,7 +15,6 @@ zing-enabled() { zstyle -T ":zing:$1" enabled }
 # through, as in base16 terminal themes
 typeset -gA _zing_ansi=(
   base03 8 # Bright black: suggestions, comments
-  base04 7 # White: path separators
   base08 1 # Red: errors
   base09 3 # Yellow: interpolations
   base0B 2 # Green: aliases

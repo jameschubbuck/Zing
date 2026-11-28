@@ -27,10 +27,9 @@ ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
     reserved-word $c[base0E]
     history-expansion $c[base0E]
     back-quoted-argument $c[base0E]
-    # Paths
+    # Paths, separators left unset to match them, as 0.8.0 misplaces
+    # separator colours for paths inside $(...)
     path $c[base0D]
-    path_pathseparator $c[base04]
-    path_prefix_pathseparator $c[base04]
     autodirectory $c[base0D],underline
     # Options and globs
     single-hyphen-option $c[base0C]
