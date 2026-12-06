@@ -14,24 +14,26 @@ _zing_common_prefix() {
   done
 }
 
-# Path to glob for the current word, in $REPLY
+# Path to glob for the current word, unquoted, in $REPLY
 # Skips bare directories, slow to read, /nix/store/ takes ~45ms
 _zing_path_stem() {
   local word=$1
-  [[ $word == -* || $word == [\'\"]* || $word == *[*?\[\]\$\`]* ]] && return 1
+  # Backslash escapes are literal, anything else quoted or special is not
+  local bare=${word//\\?/}
+  [[ $word == -* || $bare == *[\\\'\"*?\[\]\$\`]* ]] && return 1
   [[ $word == */ ]] && return 1
 
   if [[ $word == '~/'* ]]; then
-    REPLY=$HOME/${word#'~/'}
+    REPLY=$HOME/${(Q)word#'~/'}
   else
-    REPLY=$word
+    REPLY=${(Q)word}
   fi
 }
 
 _zsh_autosuggest_strategy_zing_path() {
   typeset -g suggestion=
   local buf=$1
-  [[ $buf == *[^[:space:]] ]] || return
+  [[ $buf == *[^[:space:]] || $buf == *\\[[:space:]] ]] || return
 
   # Leave the command word to history, and comments alone
   local -a words=(${(z)buf})
@@ -39,6 +41,7 @@ _zsh_autosuggest_strategy_zing_path() {
   [[ $words[1] == \#* ]] && return
 
   local last=$words[-1] stem
+  [[ $buf == *"$last" ]] || return
   _zing_path_stem "$last" || return
   stem=$REPLY
 
@@ -54,11 +57,7 @@ _zsh_autosuggest_strategy_zing_path() {
     match=$REPLY
   fi
 
-  # Keep ~ literal, so it still expands when run
-  local head=""
-  [[ $last == '~/'* ]] && { head='~/'; match=${match#$HOME/} }
-
-  suggestion=${buf[1,$#buf - $#last]}$head${(q-)match}
-  # Drop suggestions that don't extend the buffer, e.g. from quoting
-  [[ $suggestion == "$buf"?* ]] || suggestion=
+  # Extend the word as typed, escaping the rest to match
+  local rest=${match:$#stem}
+  [[ -n $rest ]] && suggestion=$buf${(q)rest}
 }
