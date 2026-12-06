@@ -15,7 +15,8 @@ autoload -Uz compinit
   # Store paths never change, but the profile links into them do
   local -a dirs=(${^fpath}(N-/:A)) mtimes
   (( $#dirs )) && zstat -A mtimes +mtime -- $dirs
-  local sig="$ZSH_VERSION ${dirs:^mtimes}"
+  # Bump the leading number to rebuild every dump, e.g. after a bad one
+  local sig="2 $ZSH_VERSION ${dirs:^mtimes}"
 
   if [[ -s $dump && -r $dump.sig && "$(<$dump.sig)" == "$sig" ]]; then
     compinit -C -d $dump
@@ -35,6 +36,9 @@ autoload -Uz compinit
   compinit -C -d $old[1]
   # Build beside the cache, so the dump, its .zwc and signature land together
   (
+    # compinit adds to these rather than resetting them, so the old dump's
+    # entries for since removed commands would carry over
+    unset _comps _services _patcomps _postpatcomps _compautos
     local build=$cache/build.$$
     zf_mkdir -p $build
     compinit -d $build/zcompdump
