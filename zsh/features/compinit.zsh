@@ -39,7 +39,11 @@ autoload -Uz compinit
     # compinit adds to these rather than resetting them, so the old dump's
     # entries for since removed commands would carry over
     unset _comps _services _patcomps _postpatcomps _compautos
-    local build=$cache/build.$$
+    local build=$cache/build.$$ stale
+    # Builds whose shell has gone were interrupted, and are never finished
+    for stale in $cache/build.<->(N/); do
+      kill -0 ${stale##*.} 2>/dev/null || zf_rm -rf -- $stale
+    done
     zf_mkdir -p $build
     compinit -d $build/zcompdump
     zcompile -R -- $build/zcompdump
